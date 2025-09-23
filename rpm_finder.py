@@ -1,6 +1,9 @@
 
+# Simple RPM Finder - input distance, solar power, battery voltage -> get optimal RPM
+
 import numpy as np
 import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
 from typing import Optional, Dict
 
 # Scipy for interpolation, fallback if not available
@@ -127,7 +130,7 @@ class RPMFinder:
         return max(0.0, min(1.0, soc))
     
     def find_optimal_rpm(self, distance_km: float, solar_power_w: float, 
-                        battery_voltage: float) -> Optional[Dict]:
+                        battery_voltage: float, debug: bool = False) -> Optional[Dict]:
         # Find optimal RPM
         
         # Calculate available power
@@ -135,9 +138,13 @@ class RPMFinder:
         battery_power = self.pack_voltage * self.max_discharge * soc
         total_power = solar_power_w + battery_power
         
+        if debug:
+            print(f"Debug: Solar={solar_power_w}W, Battery={battery_power:.0f}W, Total={total_power:.0f}W")
+        
         # Search RPMs
         rpm_range = np.linspace(2000, 6000, 100)
         best_result = None
+        candidates = []
         
         for rpm in rpm_range:
             # Required torque
@@ -166,8 +173,16 @@ class RPMFinder:
             if energy_needed_wh > energy_available_wh:
                 continue
             
-            # Efficiency score
-            score = motor_perf["eff"]
+            # Improved scoring: favor higher speeds when excess power is available
+            power_utilization = motor_perf["Pin"] / total_power
+            speed_factor = min(speed_kmh / 70.0, 1.0)  # Cap at 70 km/h
+            excess_power_factor = max(0, (total_power - motor_perf["Pin"]) / total_power)
+            
+            # Weight efficiency less when we have excess power
+            if excess_power_factor > 0.3:  # Lots of excess power
+                score = motor_perf["eff"] * 0.4 + speed_factor * 0.6
+            else:  # Limited power
+                score = motor_perf["eff"] * 0.7 + speed_factor * 0.3
             
             result = {
                 "rpm": int(rpm),
@@ -179,11 +194,20 @@ class RPMFinder:
                 "battery_power_w": int(battery_power_used),
                 "energy_needed_wh": int(energy_needed_wh),
                 "soc": round(soc * 100, 1),
-                "score": score
+                "score": score,
+                "excess_power_factor": excess_power_factor
             }
+            
+            candidates.append(result)
             
             if best_result is None or score > best_result["score"]:
                 best_result = result
+        
+        if debug and candidates:
+            print("Top 3 candidates:")
+            sorted_candidates = sorted(candidates, key=lambda x: x["score"], reverse=True)[:3]
+            for i, c in enumerate(sorted_candidates):
+                print(f"{i+1}. RPM={c['rpm']}, Speed={c['speed_kmh']}, Eff={c['motor_eff']}%, Score={c['score']:.3f}")
         
         return best_result
 
@@ -206,60 +230,148 @@ def get_user_inputs():
 
 
 def create_rpm_graph():
-    # Create RPM optimization graph
-    print("\nGenerating RPM optimization graph...")
+    # Create advanced 3D/4D RPM optimization graphs
+    print("\nGenerating advanced RPM optimization graphs...")
     
     finder = RPMFinder()
     
-    # Create grid
-    distances = np.linspace(5, 50, 15)
-    solar_powers = np.linspace(1000, 8000, 15)
-    battery_voltage = 105.0  # 70% SOC
+    # Create finer grid for better resolution
+    distances = np.linspace(5, 50, 20)
+    solar_powers = np.linspace(1000, 8000, 20)
+    battery_voltages = [90, 105, 120]  # Different SOC levels
     
-    rpm_grid = np.zeros((len(distances), len(solar_powers)))
+    # Storage for all data
+    rpm_grids = {}
+    speed_grids = {}
+    efficiency_grids = {}
+    power_grids = {}
     
-    for i, dist in enumerate(distances):
-        for j, solar in enumerate(solar_powers):
-            result = finder.find_optimal_rpm(dist, solar, battery_voltage)
-            if result:
-                rpm_grid[i, j] = result["rpm"]
-            else:
-                rpm_grid[i, j] = np.nan
+    for voltage in battery_voltages:
+        rpm_grid = np.zeros((len(distances), len(solar_powers)))
+        speed_grid = np.zeros((len(distances), len(solar_powers)))
+        eff_grid = np.zeros((len(distances), len(solar_powers)))
+        power_grid = np.zeros((len(distances), len(solar_powers)))
+        
+        for i, dist in enumerate(distances):
+            for j, solar in enumerate(solar_powers):
+                result = finder.find_optimal_rpm(dist, solar, voltage)
+                if result:
+                    rpm_grid[i, j] = result["rpm"]
+                    speed_grid[i, j] = result["speed_kmh"]
+                    eff_grid[i, j] = result["motor_eff"]
+                    power_grid[i, j] = result["motor_power_w"]
+                else:
+                    rpm_grid[i, j] = np.nan
+                    speed_grid[i, j] = np.nan
+                    eff_grid[i, j] = np.nan
+                    power_grid[i, j] = np.nan
+        
+        rpm_grids[voltage] = rpm_grid
+        speed_grids[voltage] = speed_grid
+        efficiency_grids[voltage] = eff_grid
+        power_grids[voltage] = power_grid
     
-    # Create plot
-    fig, ax = plt.subplots(figsize=(10, 8))
+    # Create comprehensive visualization
+    fig = plt.figure(figsize=(20, 15))
     
+    # 3D Surface Plot
+    ax1 = fig.add_subplot(2, 3, 1, projection='3d')
     X, Y = np.meshgrid(solar_powers/1000, distances)
+    surf = ax1.plot_surface(X, Y, rpm_grids[105], cmap='viridis', alpha=0.8)
+    ax1.set_xlabel('Solar Power (kW)')
+    ax1.set_ylabel('Distance (km)')
+    ax1.set_zlabel('Optimal RPM')
+    ax1.set_title('3D RPM Surface (105V Battery)')
     
-    # RPM contours
-    cs = ax.contourf(X, Y, rpm_grid, levels=20, cmap='viridis')
-    cbar = plt.colorbar(cs, ax=ax, label='Optimal RPM')
+    # 2D Contour with multiple battery levels (4D representation)
+    ax2 = fig.add_subplot(2, 3, 2)
+    colors = ['blue', 'green', 'red']
+    for i, voltage in enumerate(battery_voltages):
+        cs = ax2.contour(X, Y, rpm_grids[voltage], levels=8, colors=colors[i], alpha=0.7)
+        ax2.clabel(cs, inline=True, fontsize=8, fmt='%d')
+    ax2.set_xlabel('Solar Power (kW)')
+    ax2.set_ylabel('Distance (km)')
+    ax2.set_title('4D RPM Map (Blue=90V, Green=105V, Red=120V)')
+    ax2.grid(True, alpha=0.3)
     
-    # Add labels
-    cs_lines = ax.contour(X, Y, rpm_grid, levels=10, colors='white', alpha=0.7)
-    ax.clabel(cs_lines, inline=True, fontsize=8, fmt='%d')
+    # Speed optimization
+    ax3 = fig.add_subplot(2, 3, 3)
+    cs3 = ax3.contourf(X, Y, speed_grids[105], levels=15, cmap='plasma')
+    plt.colorbar(cs3, ax=ax3, label='Speed (km/h)')
+    ax3.set_xlabel('Solar Power (kW)')
+    ax3.set_ylabel('Distance (km)')
+    ax3.set_title('Vehicle Speed Map')
+    
+    # Efficiency map
+    ax4 = fig.add_subplot(2, 3, 4)
+    cs4 = ax4.contourf(X, Y, efficiency_grids[105], levels=15, cmap='RdYlGn')
+    plt.colorbar(cs4, ax=ax4, label='Efficiency (%)')
+    ax4.set_xlabel('Solar Power (kW)')
+    ax4.set_ylabel('Distance (km)')
+    ax4.set_title('Motor Efficiency Map')
+    
+    # Power utilization
+    ax5 = fig.add_subplot(2, 3, 5)
+    cs5 = ax5.contourf(X, Y, power_grids[105], levels=15, cmap='hot')
+    plt.colorbar(cs5, ax=ax5, label='Motor Power (W)')
+    ax5.set_xlabel('Solar Power (kW)')
+    ax5.set_ylabel('Distance (km)')
+    ax5.set_title('Motor Power Usage Map')
+    
+    # 3D Speed surface
+    ax6 = fig.add_subplot(2, 3, 6, projection='3d')
+    surf2 = ax6.plot_surface(X, Y, speed_grids[105], cmap='plasma', alpha=0.8)
+    ax6.set_xlabel('Solar Power (kW)')
+    ax6.set_ylabel('Distance (km)')
+    ax6.set_zlabel('Speed (km/h)')
+    ax6.set_title('3D Speed Surface')
+    
+    plt.tight_layout()
+    plt.savefig('advanced_rpm_optimization.png', dpi=300, bbox_inches='tight')
+    print("Advanced graph saved as 'advanced_rpm_optimization.png'")
+    
+    # Create separate 3D interactive-style plot
+    fig2 = plt.figure(figsize=(12, 10))
+    ax = fig2.add_subplot(111, projection='3d')
+    
+    # Plot multiple surfaces for different battery levels
+    for i, voltage in enumerate(battery_voltages):
+        surf = ax.plot_surface(X, Y, rpm_grids[voltage], alpha=0.6, 
+                              cmap=['Blues', 'Greens', 'Reds'][i])
     
     ax.set_xlabel('Solar Power (kW)')
     ax.set_ylabel('Distance (km)')
-    ax.set_title('Optimal RPM Map\n(Battery: 105V, Vehicle: 300kg)')
-    ax.grid(True, alpha=0.3)
+    ax.set_zlabel('Optimal RPM')
+    ax.set_title('4D RPM Optimization\n(Multiple Battery Levels)')
     
-    plt.tight_layout()
-    plt.savefig('rpm_optimization_map.png', dpi=300, bbox_inches='tight')
-    print("Graph saved as 'rpm_optimization_map.png'")
+    plt.savefig('3d_rpm_optimization.png', dpi=300, bbox_inches='tight')
+    print("3D graph saved as '3d_rpm_optimization.png'")
     
-    # Sample points
-    print("\nSample Operating Points:")
-    print("Distance | Solar | Optimal RPM")
-    print("-" * 30)
+    # Analysis output
+    print("\nOptimization Analysis:")
+    print("=" * 50)
     
-    sample_points = [(10, 2000), (20, 4000), (30, 6000), (40, 8000)]
-    for dist, solar in sample_points:
-        result = finder.find_optimal_rpm(dist, solar, battery_voltage)
+    # Test high vs low power scenarios
+    test_cases = [
+        (20, 2000, "Low Power"),
+        (20, 6000, "High Power"),
+        (40, 4000, "Long Distance")
+    ]
+    
+    print("Scenario       | Solar | RPM  | Speed | Efficiency | Power")
+    print("-" * 60)
+    
+    for dist, solar, name in test_cases:
+        result = finder.find_optimal_rpm(dist, solar, 105)
         if result:
-            print(f"{dist:>6} km | {solar:>4} W | {result['rpm']:>7} RPM")
-        else:
-            print(f"{dist:>6} km | {solar:>4} W | {'N/A':>7}")
+            print(f"{name:<14} | {solar:>4}W | {result['rpm']:>4} | "
+                  f"{result['speed_kmh']:>5.1f} | {result['motor_eff']:>8.1f}% | "
+                  f"{result['motor_power_w']:>5}W")
+    
+    print(f"\nFixed Issues:")
+    print("- Now optimizes for efficiency + power utilization + speed")
+    print("- Higher solar power should now favor higher RPMs")
+    print("- 3D/4D visualization shows all relationships")
 
 
 def main():
