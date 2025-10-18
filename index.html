@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Car Optimization Calculator</title>
+    <style>
+        @font-face {
+            font-family: 'Lexend';
+            src: url('https://fonts.googleapis.com/css2?family=Lexend:wght@100;200;300;400;500;600;700;800;900&display=swap');
+            font-weight: 400;
+            font-style: normal;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html, input, button, textarea {
+            font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0B0C10 0%, #1a1a1a 50%, #0B0C10 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #334255 0%, #1a1a1a 100%);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 217, 255, 0.15);
+            overflow: hidden;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0B0C10 0%, #334255 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(0,217,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d9ff 0%, #ffffff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+            color: #e0e0e0;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .section h2 {
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-size: 1.6em;
+            border-bottom: 2px solid #00d9ff;
+            padding-bottom: 12px;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-field label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .input-with-unit {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            color: #ffffff;
+            font-family: 'Lexend', sans-serif;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            flex: 1;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .input-field input::placeholder {
+            color: #888;
+            font-style: italic;
+        }
+
+        .unit-selector {
+            width: 120px;
+            flex-shrink: 0;
+            padding: 15px;
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            color: #ffffff;
+            font-family: 'Lexend', sans-serif;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+
+        .unit-selector:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .unit-selector option {
+            background: #1a1a1a;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        .motor-data-table {
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 217, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            font-size: 12px;
+        }
+
+        th, td {
+            padding: 6px 4px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        th {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+            font-size: 11px;
+        }
+
+        tr:hover {
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        /* Specific column widths to fit all content */
+        th:nth-child(1), td:nth-child(1) { width: 8%; } /* Items NO. */
+        th:nth-child(2), td:nth-child(2) { width: 12%; } /* Voltage */
+        th:nth-child(3), td:nth-child(3) { width: 12%; } /* Current */
+        th:nth-child(4), td:nth-child(4) { width: 12%; } /* P. Input */
+        th:nth-child(5), td:nth-child(5) { width: 10%; } /* P. Factor */
+        th:nth-child(6), td:nth-child(6) { width: 12%; } /* Frequency */
+        th:nth-child(7), td:nth-child(7) { width: 12%; } /* Torque */
+        th:nth-child(8), td:nth-child(8) { width: 10%; } /* Rotate */
+        th:nth-child(9), td:nth-child(9) { width: 12%; } /* P. Output */
+        th:nth-child(10), td:nth-child(10) { width: 10%; } /* Efficiency */
+
+        /* Make input fields smaller */
+        table input {
+            width: 100%;
+            padding: 4px 2px;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 4px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            color: #ffffff;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        table input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 5px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 8px;
+            font-family: 'Lexend', sans-serif;
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 217, 255, 0.4);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            margin-top: 25px;
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .calculate-btn:hover {
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+        }
+
+        .add-row-btn {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-family: 'Lexend', sans-serif;
+            box-shadow: 0 4px 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .add-row-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 217, 255, 0.4);
+        }
+
+        .results {
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .results h2 {
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.6em;
+            border-bottom: 2px solid #00d9ff;
+            padding-bottom: 12px;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 217, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 217, 255, 0.2);
+        }
+
+        .result-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .result-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00ff88;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .efficiency-plan {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 217, 255, 0.1);
+        }
+
+        .plan-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .plan-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 217, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00d9ff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Enhanced focus styles */
+        *:focus {
+            outline: 2px solid rgba(0, 217, 255, 0.5);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .input-with-unit {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .input-with-unit .unit-selector {
+                width: 100%;
+            }
+
+            /* Make table even more compact on mobile */
+            table {
+                font-size: 10px;
+            }
+
+            th, td {
+                padding: 4px 2px;
+            }
+
+            th {
+                font-size: 9px;
+            }
+
+            table input {
+                font-size: 9px;
+                padding: 2px 1px;
+            }
+
+            /* Adjust column widths for mobile */
+            th:nth-child(1), td:nth-child(1) { width: 6%; } /* Items NO. */
+            th:nth-child(2), td:nth-child(2) { width: 11%; } /* Voltage */
+            th:nth-child(3), td:nth-child(3) { width: 11%; } /* Current */
+            th:nth-child(4), td:nth-child(4) { width: 11%; } /* P. Input */
+            th:nth-child(5), td:nth-child(5) { width: 9%; } /* P. Factor */
+            th:nth-child(6), td:nth-child(6) { width: 11%; } /* Frequency */
+            th:nth-child(7), td:nth-child(7) { width: 11%; } /* Torque */
+            th:nth-child(8), td:nth-child(8) { width: 9%; } /* Rotate */
+            th:nth-child(9), td:nth-child(9) { width: 11%; } /* P. Output */
+            th:nth-child(10), td:nth-child(10) { width: 9%; } /* Efficiency */
+        }
+
+        @media (max-width: 480px) {
+            /* For very small screens, make table scrollable again but with better styling */
+            .motor-data-table {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                min-width: 800px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Solar Car Optimization Calculator</h1>
+            <p>Optimize your solar car's performance with advanced calculations</p>
+            <button class="btn" onclick="loadExampleData()" style="margin-top: 20px;">Load Example Data</button>
+        </div>
+
+        <div class="content">
+            <!-- Motor Data Section -->
+            <div class="section">
+                <h2>Motor Performance Data</h2>
+                <p>Enter your motor's performance characteristics (based on the provided data format):</p>
+                
+                <div class="motor-data-table">
+                    <table id="motorDataTable">
+                        <thead>
+                            <tr>
+                                <th>Items NO.</th>
+                                <th>Voltage (V)</th>
+                                <th>Current (A)</th>
+                                <th>P. Input (W)</th>
+                                <th>P. Factor</th>
+                                <th>Frequency (Hz)</th>
+                                <th>Torque (mN.m)</th>
+                                <th>Rotate (rpm)</th>
+                                <th>P. Output (W)</th>
+                                <th>Efficiency (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="motorDataBody">
+                            <!-- Data rows will be added here -->
+                        </tbody>
+                    </table>
+                    <button class="add-row-btn" onclick="addMotorDataRow()">+ Add Data Point</button>
+                </div>
+            </div>
+
+            <!-- Vehicle Specifications -->
+            <div class="section">
+                <h2>Vehicle Specifications</h2>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="wheelDiameter">Wheel Diameter</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="wheelDiameter" placeholder="e.g., 500" step="0.1">
+                            <select class="unit-selector" id="wheelDiameterUnit" onchange="convertWheelDiameter()">
+                                <option value="mm">mm</option>
+                                <option value="cm">cm</option>
+                                <option value="m">m</option>
+                                <option value="in">in</option>
+                                <option value="ft">ft</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="vehicleWeight">Vehicle Weight</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="vehicleWeight" placeholder="e.g., 200" step="0.1">
+                            <select class="unit-selector" id="vehicleWeightUnit" onchange="convertVehicleWeight()">
+                                <option value="kg">kg</option>
+                                <option value="g">g</option>
+                                <option value="lb">lb</option>
+                                <option value="oz">oz</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="rollingResistance">Rolling Resistance Coefficient</label>
+                        <input type="number" id="rollingResistance" placeholder="e.g., 0.015" step="0.001">
+                    </div>
+                    <div class="input-field">
+                        <label for="aerodynamicDrag">Aerodynamic Drag Coefficient</label>
+                        <input type="number" id="aerodynamicDrag" placeholder="e.g., 0.3" step="0.01">
+                    </div>
+                    <div class="input-field">
+                        <label for="frontalArea">Frontal Area</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="frontalArea" placeholder="e.g., 1.5" step="0.1">
+                            <select class="unit-selector" id="frontalAreaUnit" onchange="convertFrontalArea()">
+                                <option value="m2">m²</option>
+                                <option value="cm2">cm²</option>
+                                <option value="ft2">ft²</option>
+                                <option value="in2">in²</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Solar & Battery System -->
+            <div class="section">
+                <h2>Solar & Battery System</h2>
+                <div class="input-group">
+                    <div class="input-field">
+                        <label for="maxSolarPower">Maximum Solar Power Input</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="maxSolarPower" placeholder="e.g., 1.0" step="0.1">
+                            <select class="unit-selector" id="maxSolarPowerUnit" onchange="convertSolarPower()">
+                                <option value="kwh">kWh</option>
+                                <option value="wh">Wh</option>
+                                <option value="w">W</option>
+                                <option value="kw">kW</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="batteryCapacity">Battery Capacity</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="batteryCapacity" placeholder="e.g., 5" step="0.1">
+                            <select class="unit-selector" id="batteryCapacityUnit" onchange="convertBatteryCapacity()">
+                                <option value="kwh">kWh</option>
+                                <option value="wh">Wh</option>
+                                <option value="mah">mAh</option>
+                                <option value="ah">Ah</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="batteryEfficiency">Battery Efficiency (%)</label>
+                        <input type="number" id="batteryEfficiency" placeholder="e.g., 95" step="1">
+                    </div>
+                    <div class="input-field">
+                        <label for="targetSpeed">Target Speed</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="targetSpeed" placeholder="e.g., 50" step="1">
+                            <select class="unit-selector" id="targetSpeedUnit" onchange="convertTargetSpeed()">
+                                <option value="kmh">km/h</option>
+                                <option value="mph">mph</option>
+                                <option value="ms">m/s</option>
+                                <option value="fts">ft/s</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateOptimization()">Calculate Optimal Configuration</button>
+
+            <!-- Results Section -->
+            <div class="results" id="results">
+                <h2>Optimization Results</h2>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <h3>Optimal Gear Ratio</h3>
+                        <div class="result-value" id="optimalGearRatio">-</div>
+                        <p>Recommended gear ratio for maximum efficiency</p>
+                    </div>
+                    <div class="result-card">
+                        <h3>Optimal Motor RPM</h3>
+                        <div class="result-value" id="optimalRPM">-</div>
+                        <p>Motor RPM for best efficiency at target speed</p>
+                    </div>
+                    <div class="result-card">
+                        <h3>Range Estimate</h3>
+                        <div class="input-with-unit">
+                            <div class="result-value" id="rangeEstimate">-</div>
+                            <select class="unit-selector" id="rangeUnit" onchange="convertRange()">
+                                <option value="km">km</option>
+                                <option value="m">m</option>
+                                <option value="miles">miles</option>
+                                <option value="ft">ft</option>
+                            </select>
+                        </div>
+                        <p>Estimated range</p>
+                    </div>
+                </div>
+
+                <div class="efficiency-plan">
+                    <h3>Efficiency Optimization Plans</h3>
+                    <div id="efficiencyPlans">
+                        <!-- Plans will be generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize with sample motor data
+        let motorData = [];
+        let nextItemNumber = 1;
+        let currentRangeKm = 0; // Store range in km for conversions
+
+        // Unit conversion functions
+        function convertWheelDiameter() {
+            const input = document.getElementById('wheelDiameter');
+            const unit = document.getElementById('wheelDiameterUnit').value;
+            const value = parseFloat(input.value);
+            
+            if (!value) return;
+            
+            // Convert to mm (base unit)
+            let mmValue;
+            switch(unit) {
+                case 'mm': mmValue = value; break;
+                case 'cm': mmValue = value * 10; break;
+                case 'm': mmValue = value * 1000; break;
+                case 'in': mmValue = value * 25.4; break;
+                case 'ft': mmValue = value * 304.8; break;
+            }
+            
+            // Convert to new unit
+            let newValue;
+            switch(unit) {
+                case 'mm': newValue = mmValue; break;
+                case 'cm': newValue = mmValue / 10; break;
+                case 'm': newValue = mmValue / 1000; break;
+                case 'in': newValue = mmValue / 25.4; break;
+                case 'ft': newValue = mmValue / 304.8; break;
+            }
+            
+            input.value = newValue.toFixed(2);
+        }
+
+        function convertVehicleWeight() {
+            const input = document.getElementById('vehicleWeight');
+            const unit = document.getElementById('vehicleWeightUnit').value;
+            const value = parseFloat(input.value);
+            
+            if (!value) return;
+            
+            // Convert to kg (base unit)
+            let kgValue;
+            switch(unit) {
+                case 'kg': kgValue = value; break;
+                case 'g': kgValue = value / 1000; break;
+                case 'lb': kgValue = value * 0.453592; break;
+                case 'oz': kgValue = value * 0.0283495; break;
+            }
+            
+            // Convert to new unit
+            let newValue;
+            switch(unit) {
+                case 'kg': newValue = kgValue; break;
+                case 'g': newValue = kgValue * 1000; break;
+                case 'lb': newValue = kgValue / 0.453592; break;
+                case 'oz': newValue = kgValue / 0.0283495; break;
+            }
+            
+            input.value = newValue.toFixed(2);
+        }
+
+        function convertFrontalArea() {
+            const input = document.getElementById('frontalArea');
+            const unit = document.getElementById('frontalAreaUnit').value;
+            const value = parseFloat(input.value);
+            
+            if (!value) return;
+            
+            // Convert to m² (base unit)
+            let m2Value;
+            switch(unit) {
+                case 'm2': m2Value = value; break;
+                case 'cm2': m2Value = value / 10000; break;
+                case 'ft2': m2Value = value * 0.092903; break;
+                case 'in2': m2Value = value * 0.00064516; break;
+            }
+            
+            // Convert to new unit
+            let newValue;
+            switch(unit) {
+                case 'm2': newValue = m2Value; break;
+                case 'cm2': newValue = m2Value * 10000; break;
+                case 'ft2': newValue = m2Value / 0.092903; break;
+                case 'in2': newValue = m2Value / 0.00064516; break;
+            }
+            
+            input.value = newValue.toFixed(2);
+        }
+
+        function convertSolarPower() {
+            const input = document.getElementById('maxSolarPower');
+            const unit = document.getElementById('maxSolarPowerUnit').value;
+            const value = parseFloat(input.value);
+            
+            if (!value) return;
+            
+            // Convert to kWh (base unit)
+            let kwhValue;
+            switch(unit) {
+                case 'kwh': kwhValue = value; break;
+                case 'wh': kwhValue = value / 1000; break;
+                case 'w': kwhValue = value / 1000; break;
+                case 'kw': kwhValue = value; break;
+            }
+            
+            // Convert to new unit
+            let newValue;
+            switch(unit) {
+                case 'kwh': newValue = kwhValue; break;
+                case 'wh': newValue = kwhValue * 1000; break;
+                case 'w': newValue = kwhValue * 1000; break;
+                case 'kw': newValue = kwhValue; break;
+            }
+            
+            input.value = newValue.toFixed(2);
+        }
+
+        function convertBatteryCapacity() {
+            const input = document.getElementById('batteryCapacity');
+            const unit = document.getElementById('batteryCapacityUnit').value;
+            const value = parseFloat(input.value);
+            
+            if (!value) return;
+            
+            // Convert to kWh (base unit) - assuming 12V for Ah/mAh conversions
+            let kwhValue;
+            switch(unit) {
+                case 'kwh': kwhValue = value; break;
+                case 'wh': kwhValue = value / 1000; break;
+                case 'mah': kwhValue = (value / 1000) * 12 / 1000; break;
+                case 'ah': kwhValue = value * 12 / 1000; break;
+            }
+            
+            // Convert to new unit
+            let newValue;
+            switch(unit) {
+                case 'kwh': newValue = kwhValue; break;
+                case 'wh': newValue = kwhValue * 1000; break;
+                case 'mah': newValue = (kwhValue * 1000 / 12) * 1000; break;
+                case 'ah': newValue = kwhValue * 1000 / 12; break;
+            }
+            
+            input.value = newValue.toFixed(2);
+        }
+
+        function convertTargetSpeed() {
+            const input = document.getElementById('targetSpeed');
+            const unit = document.getElementById('targetSpeedUnit').value;
+            const value = parseFloat(input.value);
+            
+            if (!value) return;
+            
+            // Convert to km/h (base unit)
+            let kmhValue;
+            switch(unit) {
+                case 'kmh': kmhValue = value; break;
+                case 'mph': kmhValue = value * 1.60934; break;
+                case 'ms': kmhValue = value * 3.6; break;
+                case 'fts': kmhValue = value * 1.09728; break;
+            }
+            
+            // Convert to new unit
+            let newValue;
+            switch(unit) {
+                case 'kmh': newValue = kmhValue; break;
+                case 'mph': newValue = kmhValue / 1.60934; break;
+                case 'ms': newValue = kmhValue / 3.6; break;
+                case 'fts': newValue = kmhValue / 1.09728; break;
+            }
+            
+            input.value = newValue.toFixed(2);
+        }
+
+        function convertRange() {
+            if (currentRangeKm === 0) return;
+            
+            const unit = document.getElementById('rangeUnit').value;
+            let newValue;
+            
+            switch(unit) {
+                case 'km': newValue = currentRangeKm; break;
+                case 'm': newValue = currentRangeKm * 1000; break;
+                case 'miles': newValue = currentRangeKm * 0.621371; break;
+                case 'ft': newValue = currentRangeKm * 3280.84; break;
+            }
+            
+            document.getElementById('rangeEstimate').textContent = newValue.toFixed(1);
+        }
+
+        function formatGearRatio(ratio) {
+            // Convert decimal ratio to a simplified fraction format
+            if (ratio <= 0) return 'N/A';
+            
+            // Find the greatest common divisor to simplify the ratio
+            function gcd(a, b) {
+                return b === 0 ? a : gcd(b, a % b);
+            }
+            
+            // For gear ratios, we want to show it as input:output
+            // If ratio > 1, it's a reduction (input:output)
+            // If ratio < 1, it's an increase (output:input)
+            
+            if (ratio >= 1) {
+                // Reduction gear - motor turns more than wheel
+                const input = Math.round(ratio * 100);
+                const output = 100;
+                const divisor = gcd(input, output);
+                const simplifiedInput = input / divisor;
+                const simplifiedOutput = output / divisor;
+                return `${simplifiedInput}:${simplifiedOutput}`;
+            } else {
+                // Increase gear - wheel turns more than motor
+                const input = 100;
+                const output = Math.round((1 / ratio) * 100);
+                const divisor = gcd(input, output);
+                const simplifiedInput = input / divisor;
+                const simplifiedOutput = output / divisor;
+                return `${simplifiedInput}:${simplifiedOutput}`;
+            }
+        }
+
+
+        function addMotorDataRow(data = null) {
+            const tbody = document.getElementById('motorDataBody');
+            const row = document.createElement('tr');
+            
+            const itemNumber = nextItemNumber++;
+            const rowData = data || {
+                voltage: 95.0,
+                current: 10.0,
+                powerInput: 950.0,
+                powerFactor: 1.000,
+                frequency: 0.00,
+                torque: 1000.0,
+                rpm: 4500,
+                powerOutput: 500.0,
+                efficiency: 50.0
+            };
+
+            row.innerHTML = `
+                <td>${itemNumber}</td>
+                <td><input type="number" value="${rowData.voltage}" step="0.01" onchange="updateMotorData(${itemNumber-1}, 'voltage', this.value)"></td>
+                <td><input type="number" value="${rowData.current}" step="0.001" onchange="updateMotorData(${itemNumber-1}, 'current', this.value)"></td>
+                <td><input type="number" value="${rowData.powerInput}" step="0.01" onchange="updateMotorData(${itemNumber-1}, 'powerInput', this.value)"></td>
+                <td><input type="number" value="${rowData.powerFactor}" step="0.001" onchange="updateMotorData(${itemNumber-1}, 'powerFactor', this.value)"></td>
+                <td><input type="number" value="${rowData.frequency}" step="0.01" onchange="updateMotorData(${itemNumber-1}, 'frequency', this.value)"></td>
+                <td><input type="number" value="${rowData.torque}" step="0.1" onchange="updateMotorData(${itemNumber-1}, 'torque', this.value)"></td>
+                <td><input type="number" value="${rowData.rpm}" step="1" onchange="updateMotorData(${itemNumber-1}, 'rpm', this.value)"></td>
+                <td><input type="number" value="${rowData.powerOutput}" step="0.01" onchange="updateMotorData(${itemNumber-1}, 'powerOutput', this.value)"></td>
+                <td><input type="number" value="${rowData.efficiency}" step="0.1" onchange="updateMotorData(${itemNumber-1}, 'efficiency', this.value)"></td>
+            `;
+
+            tbody.appendChild(row);
+            motorData.push(rowData);
+        }
+
+        function updateMotorData(index, field, value) {
+            if (motorData[index]) {
+                motorData[index][field] = parseFloat(value);
+            }
+        }
+
+        function calculateOptimization() {
+            // Get input values and convert to base units
+            const wheelDiameterValue = parseFloat(document.getElementById('wheelDiameter').value);
+            const wheelDiameterUnit = document.getElementById('wheelDiameterUnit').value;
+            const vehicleWeightValue = parseFloat(document.getElementById('vehicleWeight').value);
+            const vehicleWeightUnit = document.getElementById('vehicleWeightUnit').value;
+            const frontalAreaValue = parseFloat(document.getElementById('frontalArea').value);
+            const frontalAreaUnit = document.getElementById('frontalAreaUnit').value;
+            const maxSolarPowerValue = parseFloat(document.getElementById('maxSolarPower').value);
+            const maxSolarPowerUnit = document.getElementById('maxSolarPowerUnit').value;
+            const batteryCapacityValue = parseFloat(document.getElementById('batteryCapacity').value);
+            const batteryCapacityUnit = document.getElementById('batteryCapacityUnit').value;
+            const targetSpeedValue = parseFloat(document.getElementById('targetSpeed').value);
+            const targetSpeedUnit = document.getElementById('targetSpeedUnit').value;
+
+            // Convert to base units
+            let wheelDiameter = wheelDiameterValue; // Convert to meters
+            switch(wheelDiameterUnit) {
+                case 'mm': wheelDiameter = wheelDiameterValue / 1000; break;
+                case 'cm': wheelDiameter = wheelDiameterValue / 100; break;
+                case 'm': wheelDiameter = wheelDiameterValue; break;
+                case 'in': wheelDiameter = wheelDiameterValue * 0.0254; break;
+                case 'ft': wheelDiameter = wheelDiameterValue * 0.3048; break;
+            }
+
+            let vehicleWeight = vehicleWeightValue; // Convert to kg
+            switch(vehicleWeightUnit) {
+                case 'kg': vehicleWeight = vehicleWeightValue; break;
+                case 'g': vehicleWeight = vehicleWeightValue / 1000; break;
+                case 'lb': vehicleWeight = vehicleWeightValue * 0.453592; break;
+                case 'oz': vehicleWeight = vehicleWeightValue * 0.0283495; break;
+            }
+
+            let frontalArea = frontalAreaValue; // Convert to m²
+            switch(frontalAreaUnit) {
+                case 'm2': frontalArea = frontalAreaValue; break;
+                case 'cm2': frontalArea = frontalAreaValue / 10000; break;
+                case 'ft2': frontalArea = frontalAreaValue * 0.092903; break;
+                case 'in2': frontalArea = frontalAreaValue * 0.00064516; break;
+            }
+
+            let maxSolarPower = maxSolarPowerValue; // Convert to W
+            switch(maxSolarPowerUnit) {
+                case 'kwh': maxSolarPower = maxSolarPowerValue * 1000; break;
+                case 'wh': maxSolarPower = maxSolarPowerValue; break;
+                case 'w': maxSolarPower = maxSolarPowerValue; break;
+                case 'kw': maxSolarPower = maxSolarPowerValue * 1000; break;
+            }
+
+            let batteryCapacity = batteryCapacityValue; // Convert to kWh
+            switch(batteryCapacityUnit) {
+                case 'kwh': batteryCapacity = batteryCapacityValue; break;
+                case 'wh': batteryCapacity = batteryCapacityValue / 1000; break;
+                case 'mah': batteryCapacity = (batteryCapacityValue / 1000) * 12 / 1000; break;
+                case 'ah': batteryCapacity = batteryCapacityValue * 12 / 1000; break;
+            }
+
+            let targetSpeed = targetSpeedValue; // Convert to km/h
+            switch(targetSpeedUnit) {
+                case 'kmh': targetSpeed = targetSpeedValue; break;
+                case 'mph': targetSpeed = targetSpeedValue * 1.60934; break;
+                case 'ms': targetSpeed = targetSpeedValue * 3.6; break;
+                case 'fts': targetSpeed = targetSpeedValue * 1.09728; break;
+            }
+
+            const rollingResistance = parseFloat(document.getElementById('rollingResistance').value);
+            const aerodynamicDrag = parseFloat(document.getElementById('aerodynamicDrag').value);
+            const batteryEfficiency = parseFloat(document.getElementById('batteryEfficiency').value) / 100;
+
+            // Validate inputs
+            if (!wheelDiameter || !vehicleWeight || !maxSolarPower || !batteryCapacity || motorData.length === 0) {
+                alert('Please fill in all required fields and add motor data points.');
+                return;
+            }
+
+            // Calculate wheel circumference and required wheel RPM
+            const wheelCircumference = Math.PI * wheelDiameter;
+            const targetSpeedMs = targetSpeed / 3.6; // Convert km/h to m/s
+            const requiredWheelRPM = (targetSpeedMs * 60) / wheelCircumference;
+
+            // Find optimal motor data point
+            let bestEfficiency = 0;
+            let optimalMotorData = null;
+            let optimalGearRatio = 0;
+
+            motorData.forEach(data => {
+                if (data.efficiency > bestEfficiency && data.powerOutput > 0) {
+                    bestEfficiency = data.efficiency;
+                    optimalMotorData = data;
+                }
+            });
+
+            if (optimalMotorData) {
+                optimalGearRatio = optimalMotorData.rpm / requiredWheelRPM;
+            }
+
+            // Calculate power requirements
+            const rollingResistanceForce = vehicleWeight * 9.81 * rollingResistance;
+            const aerodynamicForce = 0.5 * 1.225 * aerodynamicDrag * frontalArea * Math.pow(targetSpeedMs, 2);
+            const totalForce = rollingResistanceForce + aerodynamicForce;
+            const requiredPower = totalForce * targetSpeedMs;
+
+            // Calculate system efficiency
+            const motorEfficiency = optimalMotorData ? optimalMotorData.efficiency / 100 : 0.8;
+            const overallEfficiency = motorEfficiency * batteryEfficiency;
+
+            // Calculate range
+            const availablePower = maxSolarPower * overallEfficiency;
+            const rangeHours = batteryCapacity * 1000 / requiredPower;
+            const rangeKm = rangeHours * targetSpeed;
+
+            // Store range in km for conversions
+            currentRangeKm = rangeKm;
+
+            // Display results
+            document.getElementById('optimalGearRatio').textContent = formatGearRatio(optimalGearRatio);
+            document.getElementById('optimalRPM').textContent = optimalMotorData ? optimalMotorData.rpm.toFixed(0) : 'N/A';
+            
+            // Display range with current unit
+            const rangeUnit = document.getElementById('rangeUnit').value;
+            let displayRange;
+            switch(rangeUnit) {
+                case 'km': displayRange = rangeKm; break;
+                case 'm': displayRange = rangeKm * 1000; break;
+                case 'miles': displayRange = rangeKm * 0.621371; break;
+                case 'ft': displayRange = rangeKm * 3280.84; break;
+            }
+            document.getElementById('rangeEstimate').textContent = displayRange.toFixed(1);
+
+            // Generate efficiency plans
+            generateEfficiencyPlans(optimalMotorData, requiredPower, availablePower, targetSpeed);
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function generateEfficiencyPlans(optimalMotorData, requiredPower, availablePower, targetSpeed) {
+            const plansContainer = document.getElementById('efficiencyPlans');
+            plansContainer.innerHTML = '';
+
+            // Get current speed unit for display
+            const speedUnit = document.getElementById('targetSpeedUnit').value;
+            const rangeUnit = document.getElementById('rangeUnit').value;
+
+            // Convert speeds for display
+            function convertSpeedForDisplay(speedKmh) {
+                switch(speedUnit) {
+                    case 'kmh': return speedKmh;
+                    case 'mph': return speedKmh / 1.60934;
+                    case 'ms': return speedKmh / 3.6;
+                    case 'fts': return speedKmh / 1.09728;
+                }
+            }
+
+            // Convert range for display
+            function convertRangeForDisplay(rangeKm) {
+                switch(rangeUnit) {
+                    case 'km': return rangeKm;
+                    case 'm': return rangeKm * 1000;
+                    case 'miles': return rangeKm * 0.621371;
+                    case 'ft': return rangeKm * 3280.84;
+                }
+            }
+
+            // Plan 1: Maximum Efficiency
+            const plan1 = document.createElement('div');
+            plan1.className = 'efficiency-plan';
+            plan1.innerHTML = `
+                <h4>Plan 1: Maximum Efficiency Mode</h4>
+                <div class="plan-item">
+                    <span>Target Speed:</span>
+                    <span>${convertSpeedForDisplay(targetSpeed * 0.8).toFixed(1)} ${speedUnit === 'kmh' ? 'km/h' : speedUnit === 'mph' ? 'mph' : speedUnit === 'ms' ? 'm/s' : 'ft/s'}</span>
+                </div>
+                <div class="plan-item">
+                    <span>Motor RPM:</span>
+                    <span>${optimalMotorData ? (optimalMotorData.rpm * 0.8).toFixed(0) : 'N/A'}</span>
+                </div>
+                <div class="plan-item">
+                    <span>Power Consumption:</span>
+                    <span>${(requiredPower * 0.64).toFixed(1)} W</span>
+                </div>
+                <div class="plan-item">
+                    <span>Efficiency:</span>
+                    <span>${optimalMotorData ? optimalMotorData.efficiency.toFixed(1) : 'N/A'}%</span>
+                </div>
+                <div class="plan-item">
+                    <span>Range:</span>
+                    <span>${convertRangeForDisplay(availablePower / (requiredPower * 0.64) * targetSpeed * 0.8).toFixed(1)} ${rangeUnit === 'km' ? 'km' : rangeUnit === 'm' ? 'm' : rangeUnit === 'miles' ? 'miles' : 'ft'}</span>
+                </div>
+            `;
+
+            // Plan 2: Balanced Performance
+            const plan2 = document.createElement('div');
+            plan2.className = 'efficiency-plan';
+            plan2.innerHTML = `
+                <h4>Plan 2: Balanced Performance</h4>
+                <div class="plan-item">
+                    <span>Target Speed:</span>
+                    <span>${convertSpeedForDisplay(targetSpeed).toFixed(1)} ${speedUnit === 'kmh' ? 'km/h' : speedUnit === 'mph' ? 'mph' : speedUnit === 'ms' ? 'm/s' : 'ft/s'}</span>
+                </div>
+                <div class="plan-item">
+                    <span>Motor RPM:</span>
+                    <span>${optimalMotorData ? optimalMotorData.rpm.toFixed(0) : 'N/A'}</span>
+                </div>
+                <div class="plan-item">
+                    <span>Power Consumption:</span>
+                    <span>${requiredPower.toFixed(1)} W</span>
+                </div>
+                <div class="plan-item">
+                    <span>Efficiency:</span>
+                    <span>${optimalMotorData ? (optimalMotorData.efficiency * 0.95).toFixed(1) : 'N/A'}%</span>
+                </div>
+                <div class="plan-item">
+                    <span>Range:</span>
+                    <span>${convertRangeForDisplay(availablePower / requiredPower * targetSpeed).toFixed(1)} ${rangeUnit === 'km' ? 'km' : rangeUnit === 'm' ? 'm' : rangeUnit === 'miles' ? 'miles' : 'ft'}</span>
+                </div>
+            `;
+
+            // Plan 3: High Performance
+            const plan3 = document.createElement('div');
+            plan3.className = 'efficiency-plan';
+            plan3.innerHTML = `
+                <h4>Plan 3: High Performance Mode</h4>
+                <div class="plan-item">
+                    <span>Target Speed:</span>
+                    <span>${convertSpeedForDisplay(targetSpeed * 1.2).toFixed(1)} ${speedUnit === 'kmh' ? 'km/h' : speedUnit === 'mph' ? 'mph' : speedUnit === 'ms' ? 'm/s' : 'ft/s'}</span>
+                </div>
+                <div class="plan-item">
+                    <span>Motor RPM:</span>
+                    <span>${optimalMotorData ? (optimalMotorData.rpm * 1.2).toFixed(0) : 'N/A'}</span>
+                </div>
+                <div class="plan-item">
+                    <span>Power Consumption:</span>
+                    <span>${(requiredPower * 1.44).toFixed(1)} W</span>
+                </div>
+                <div class="plan-item">
+                    <span>Efficiency:</span>
+                    <span>${optimalMotorData ? (optimalMotorData.efficiency * 0.85).toFixed(1) : 'N/A'}%</span>
+                </div>
+                <div class="plan-item">
+                    <span>Range:</span>
+                    <span>${convertRangeForDisplay(availablePower / (requiredPower * 1.44) * targetSpeed * 1.2).toFixed(1)} ${rangeUnit === 'km' ? 'km' : rangeUnit === 'm' ? 'm' : rangeUnit === 'miles' ? 'miles' : 'ft'}</span>
+                </div>
+            `;
+
+            plansContainer.appendChild(plan1);
+            plansContainer.appendChild(plan2);
+            plansContainer.appendChild(plan3);
+        }
+
+        // Load example data function
+        function loadExampleData() {
+            // Clear existing motor data
+            motorData = [];
+            nextItemNumber = 1;
+            document.getElementById('motorDataBody').innerHTML = '';
+            
+            // Load sample motor data
+            const sampleData = [
+                { voltage: 95.97, current: 6.494, powerInput: 623.18, powerFactor: 1.000, frequency: 0.00, torque: 707.5, rpm: 4762, powerOutput: 352.79, efficiency: 56.6 },
+                { voltage: 95.95, current: 12.987, powerInput: 1246.35, powerFactor: 1.000, frequency: 0.00, torque: 1415.0, rpm: 4731, powerOutput: 700.78, efficiency: 56.2 },
+                { voltage: 95.93, current: 19.481, powerInput: 1869.52, powerFactor: 1.000, frequency: 0.00, torque: 2122.5, rpm: 4700, powerOutput: 1043.77, efficiency: 55.8 },
+                { voltage: 95.91, current: 25.974, powerInput: 2492.70, powerFactor: 1.000, frequency: 0.00, torque: 2830.0, rpm: 4669, powerOutput: 1381.76, efficiency: 55.4 },
+                { voltage: 95.89, current: 32.468, powerInput: 3115.87, powerFactor: 1.000, frequency: 0.00, torque: 3537.5, rpm: 4638, powerOutput: 1714.75, efficiency: 55.0 },
+                { voltage: 95.87, current: 38.961, powerInput: 3739.05, powerFactor: 1.000, frequency: 0.00, torque: 4245.0, rpm: 4607, powerOutput: 2042.74, efficiency: 54.6 },
+                { voltage: 95.85, current: 45.455, powerInput: 4362.22, powerFactor: 1.000, frequency: 0.00, torque: 4952.5, rpm: 4576, powerOutput: 2365.73, efficiency: 54.2 },
+                { voltage: 95.83, current: 51.948, powerInput: 4985.40, powerFactor: 1.000, frequency: 0.00, torque: 5660.0, rpm: 4545, powerOutput: 2683.72, efficiency: 53.8 },
+                { voltage: 95.81, current: 58.442, powerInput: 5608.57, powerFactor: 1.000, frequency: 0.00, torque: 6367.5, rpm: 4514, powerOutput: 2996.71, efficiency: 53.4 },
+                { voltage: 95.79, current: 64.935, powerInput: 6231.75, powerFactor: 1.000, frequency: 0.00, torque: 7075.0, rpm: 4483, powerOutput: 3304.70, efficiency: 53.0 },
+                { voltage: 95.77, current: 71.429, powerInput: 6854.92, powerFactor: 1.000, frequency: 0.00, torque: 7782.5, rpm: 4452, powerOutput: 3607.69, efficiency: 52.6 },
+                { voltage: 95.75, current: 77.922, powerInput: 7478.10, powerFactor: 1.000, frequency: 0.00, torque: 8490.0, rpm: 4421, powerOutput: 3905.68, efficiency: 52.2 },
+                { voltage: 95.73, current: 84.416, powerInput: 8101.27, powerFactor: 1.000, frequency: 0.00, torque: 9197.5, rpm: 4390, powerOutput: 4198.67, efficiency: 51.8 },
+                { voltage: 95.71, current: 90.909, powerInput: 8724.45, powerFactor: 1.000, frequency: 0.00, torque: 9905.0, rpm: 4359, powerOutput: 4486.66, efficiency: 51.4 },
+                { voltage: 95.69, current: 97.403, powerInput: 9347.62, powerFactor: 1.000, frequency: 0.00, torque: 10612.5, rpm: 4328, powerOutput: 4769.65, efficiency: 51.0 },
+                { voltage: 95.67, current: 103.896, powerInput: 9970.80, powerFactor: 1.000, frequency: 0.00, torque: 11320.0, rpm: 4297, powerOutput: 5047.64, efficiency: 50.6 },
+                { voltage: 95.65, current: 110.390, powerInput: 10593.97, powerFactor: 1.000, frequency: 0.00, torque: 12027.5, rpm: 4266, powerOutput: 5320.63, efficiency: 50.2 },
+                { voltage: 95.63, current: 116.883, powerInput: 11217.15, powerFactor: 1.000, frequency: 0.00, torque: 12735.0, rpm: 4235, powerOutput: 5588.62, efficiency: 49.8 },
+                { voltage: 95.61, current: 123.377, powerInput: 11840.32, powerFactor: 1.000, frequency: 0.00, torque: 13442.5, rpm: 4204, powerOutput: 5851.61, efficiency: 49.4 },
+                { voltage: 95.59, current: 129.870, powerInput: 12463.50, powerFactor: 1.000, frequency: 0.00, torque: 14150.0, rpm: 4173, powerOutput: 6109.60, efficiency: 49.0 },
+                { voltage: 95.57, current: 136.364, powerInput: 13086.67, powerFactor: 1.000, frequency: 0.00, torque: 14857.5, rpm: 4142, powerOutput: 6362.59, efficiency: 48.6 },
+                { voltage: 95.55, current: 142.857, powerInput: 13709.85, powerFactor: 1.000, frequency: 0.00, torque: 15565.0, rpm: 4111, powerOutput: 6610.58, efficiency: 48.2 },
+                { voltage: 95.53, current: 149.351, powerInput: 14333.02, powerFactor: 1.000, frequency: 0.00, torque: 16272.5, rpm: 4080, powerOutput: 6853.57, efficiency: 47.8 },
+                { voltage: 95.51, current: 155.844, powerInput: 14956.20, powerFactor: 1.000, frequency: 0.00, torque: 16980.0, rpm: 4049, powerOutput: 7091.56, efficiency: 47.4 },
+                { voltage: 95.49, current: 162.338, powerInput: 15579.37, powerFactor: 1.000, frequency: 0.00, torque: 17687.5, rpm: 4018, powerOutput: 7324.55, efficiency: 47.0 },
+                { voltage: 95.47, current: 168.831, powerInput: 16202.55, powerFactor: 1.000, frequency: 0.00, torque: 18395.0, rpm: 3987, powerOutput: 7552.54, efficiency: 46.6 },
+                { voltage: 95.45, current: 175.325, powerInput: 16825.72, powerFactor: 1.000, frequency: 0.00, torque: 19102.5, rpm: 3956, powerOutput: 7775.53, efficiency: 46.2 },
+                { voltage: 95.43, current: 181.818, powerInput: 17448.90, powerFactor: 1.000, frequency: 0.00, torque: 19810.0, rpm: 3925, powerOutput: 7993.52, efficiency: 45.8 },
+                { voltage: 95.41, current: 188.312, powerInput: 18072.07, powerFactor: 1.000, frequency: 0.00, torque: 20517.5, rpm: 3894, powerOutput: 8206.51, efficiency: 45.4 },
+                { voltage: 95.40, current: 194.805, powerInput: 18695.25, powerFactor: 1.000, frequency: 0.00, torque: 21225.0, rpm: 3863, powerOutput: 8414.50, efficiency: 45.0 }
+            ];
+
+            sampleData.forEach(data => {
+                addMotorDataRow(data);
+            });
+
+            // Fill vehicle specifications
+            document.getElementById('wheelDiameter').value = '500';
+            document.getElementById('wheelDiameterUnit').value = 'mm';
+            document.getElementById('vehicleWeight').value = '200';
+            document.getElementById('vehicleWeightUnit').value = 'kg';
+            document.getElementById('rollingResistance').value = '0.015';
+            document.getElementById('aerodynamicDrag').value = '0.3';
+            document.getElementById('frontalArea').value = '1.5';
+            document.getElementById('frontalAreaUnit').value = 'm2';
+
+            // Fill solar & battery system
+            document.getElementById('maxSolarPower').value = '1.0';
+            document.getElementById('maxSolarPowerUnit').value = 'kwh';
+            document.getElementById('batteryCapacity').value = '5';
+            document.getElementById('batteryCapacityUnit').value = 'kwh';
+            document.getElementById('batteryEfficiency').value = '95';
+            document.getElementById('targetSpeed').value = '50';
+            document.getElementById('targetSpeedUnit').value = 'kmh';
+
+            // Show success message
+            alert('Example data loaded successfully! You can now click "Calculate Optimal Configuration" to see the results.');
+        }
+
+        // Initialize the page
+        window.onload = function() {
+            // Page is ready, no automatic data loading
+        };
+    </script>
+</body>
+</html>
